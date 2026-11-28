@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winamp Spotify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stack">
+
+  <!-- ============ MAIN WINDOW ============ -->
+  <section class="win main" id="mainWin">
+    <header class="titlebar" data-drag>
+      <div class="tb-btn tb-menu" data-action="menu" title="Menü"></div>
+      <div class="tb-stripes"></div>
+      <div class="tb-title">WINAMP</div>
+      <div class="tb-stripes"></div>
+      <div class="tb-btn tb-min" data-action="scale" title="Méret váltása"></div>
+      <div class="tb-btn tb-shade" data-action="scale" title="Méret váltása"></div>
+      <div class="tb-btn tb-close" data-action="menu" title="Menü"></div>
+    </header>
+
+    <div class="lcd">
+      <div class="clutter">
+        <span title="Opciók" data-action="menu">O</span><span title="Mindig felül">A</span><span title="Dupla méret" data-action="scale">D</span><span title="Vizualizáció mód" data-action="vismode">V</span>
+      </div>
+      <div class="play-state" id="playState"></div>
+      <canvas id="timeCanvas" width="63" height="13" title="Kattints: eltelt / hátralévő idő"></canvas>
+      <canvas id="visCanvas" width="76" height="16" title="Kattints: vizualizáció mód"></canvas>
+    </div>
+
+    <div class="marquee" id="marquee"><span id="marqueeText"></span></div>
+
+    <div class="info-row">
+      <div class="info-box" id="kbps">320</div><span class="info-label">kbps</span>
+      <div class="info-box small" id="khz">44</div><span class="info-label">kHz</span>
+      <span class="ms" id="monoInd">mono</span>
+      <span class="ms" id="stereoInd">stereo</span>
+    </div>
+
+    <div class="slider-h volume" id="volume" title="Hangerő"><div class="thumb"></div></div>
+    <div class="slider-h balance" id="balance" title="Balansz"><div class="thumb"></div></div>
+    <button class="toggle eq-tg on" id="eqToggle" title="Equalizer">EQ</button>
+    <button class="toggle pl-tg on" id="plToggle" title="Lejátszólista">PL</button>
+
+    <div class="seek" id="seek" title="Tekerés"><div class="thumb"></div></div>
+
+    <div class="transport">
+      <button class="tbtn" data-action="prev" title="Előző (Z)"><i class="ic-prev"></i></button>
+      <button class="tbtn" data-action="play" title="Lejátszás (X)"><i class="ic-play"></i></button>
+      <button class="tbtn" data-action="pause" title="Szünet (C)"><i class="ic-pause"></i></button>
+      <button class="tbtn" data-action="stop" title="Stop (V)"><i class="ic-stop"></i></button>
+      <button class="tbtn last" data-action="next" title="Következő (B)"><i class="ic-next"></i></button>
+    </div>
+    <button class="eject" data-action="add" title="Lejátszólista hozzáadása"><i class="ic-eject"></i></button>
+    <button class="toggle shuffle" id="shuffleBtn" title="Keverés (S)">SHUFFLE</button>
+    <button class="toggle repeat" id="repeatBtn" title="Ismétlés (R)"><i class="ic-repeat"></i></button>
+    <div class="logo" data-action="menu" title="Spotify / beállítások"></div>
+  </section>
+
+  <!-- ============ EQUALIZER ============ -->
+  <section class="win eq" id="eqWin">
+    <header class="titlebar" data-drag>
+      <div class="tb-stripes"></div>
+      <div class="tb-title">WINAMP EQUALIZER</div>
+      <div class="tb-stripes"></div>
+      <div class="tb-btn tb-close" data-action="closeEq" title="Bezárás"></div>
+    </header>
+    <button class="toggle eq-on on" id="eqOn">ON</button>
+    <button class="toggle eq-auto" id="eqAuto">AUTO</button>
+    <canvas id="eqGraph" width="113" height="19"></canvas>
+    <button class="btn-plain eq-presets" id="eqPresets">PRESETS</button>
+    <div class="eq-sliders" id="eqSliders"></div>
+    <div class="db db12">+12 db</div>
+    <div class="db db0">+0 db</div>
+    <div class="db dbm12">-12 db</div>
+  </section>
+
+  <!-- ============ PLAYLIST ============ -->
+  <section class="win pl" id="plWin">
+    <header class="titlebar pl-title" data-drag>
+      <div class="tb-stripes"></div>
+      <div class="tb-title">WINAMP PLAYLIST</div>
+      <div class="tb-stripes"></div>
+      <div class="tb-btn tb-close" data-action="closePl" title="Bezárás"></div>
+    </header>
+    <div class="pl-body">
+      <ol class="pl-list" id="plList" tabindex="0"></ol>
+      <div class="pl-scroll" id="plScroll"><div class="thumb"></div></div>
+    </div>
+    <footer class="pl-foot">
+      <button class="pbtn" data-menu="add">ADD</button>
+      <button class="pbtn" data-menu="rem">REM</button>
+      <button class="pbtn" data-menu="sel">SEL</button>
+      <button class="pbtn" data-menu="misc">MISC</button>
+      <div class="pl-info">
+        <div class="pl-total" id="plTotal">0:00/0:00</div>
+        <div class="pl-mini">
+          <i data-action="prev" class="m-prev"></i><i data-action="play" class="m-play"></i><i data-action="pause" class="m-pause"></i><i data-action="stop" class="m-stop"></i><i data-action="next" class="m-next"></i><i data-action="add" class="m-eject"></i>
+          <span class="pl-time" id="plTime">00:00</span>
+        </div>
+      </div>
+      <button class="pbtn listopts" data-menu="list">LIST<br>OPTS</button>
+    </footer>
+  </section>
+</div>
+
+<!-- popup menu + dialogs -->
+<div class="menu" id="menu" hidden></div>
+<div class="dialog-back" id="dialogBack" hidden>
+  <section class="win dialog" id="dialog">
+    <header class="titlebar">
+      <div class="tb-stripes"></div>
+      <div class="tb-title" id="dialogTitle">WINAMP</div>
+      <div class="tb-stripes"></div>
+      <div class="tb-btn tb-close" id="dialogClose" title="Bezárás"></div>
+    </header>
+    <div class="dialog-body" id="dialogBody"></div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="spotify.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
