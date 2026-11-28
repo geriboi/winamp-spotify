@@ -186,6 +186,13 @@ const Spotify = (() => {
 
   const myPlaylists = () => all('/me/playlists?limit=50', 500);
 
+  /** Track search. Pages of 10 (the cap for apps in development mode). */
+  async function search(q, offset = 0) {
+    const res = await api(`/search?${new URLSearchParams({ q, type: 'track', limit: '10', offset: String(offset) })}`);
+    const page = (res && res.tracks) || { items: [] };
+    return { tracks: (page.items || []).map((t) => toTrack(t)).filter(Boolean), more: !!page.next };
+  }
+
   // ---------- Web Playback SDK ----------
   let sdkReady = null;
   function loadSdk() {
@@ -226,6 +233,6 @@ const Spotify = (() => {
 
   return {
     getClientId, setClientId, redirectUri, isLoggedIn, login, logout, handleRedirect,
-    api, parseRef, load, myPlaylists, createPlayer,
+    api, parseRef, load, myPlaylists, search, createPlayer,
   };
 })();

@@ -447,6 +447,13 @@ canvas { image-rendering: pixelated; display: block; }
 .pick-list li:hover { background: #10104a; }
 .pick-list li.sel { background: var(--pl-select); color: #fff; }
 .hint { color: #a8a8c0; font-size: 12px; }
+.search-row { display: flex; gap: 6px; }
+.search-row input { flex: 1; min-width: 0; }
+.search-row .dbtn { min-width: 0; height: auto; }
+.search-list { height: 260px; max-height: 50vh; }
+.search-list li .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-list li.empty { color: #0a9a0a; cursor: default; }
+.search-list li.empty:hover { background: none; }
 
 .toast {
   position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60;

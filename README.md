@@ -28,6 +28,7 @@ A lejátszáshoz **Spotify Premium** kell. Fejlesztői módban az app tulajdonos
 
 ## Lejátszólisták hozzáadása
 
+- **ADD → Dal keresése a Spotify-on…** (vagy `F` billentyű): előadóra / címre keres, kattintásra hozzáadja a dalt, Shift+kattintásra hozzá is adja és el is indítja. Link beillesztése is működik itt.
 - **ADD** gomb (vagy a főablak eject gombja) → *Spotify link / URI hozzáadása…*: lejátszólista, album vagy dal linkje (Spotify-ban: Megosztás → Link másolása).
 - **ADD → Saját lejátszólistáim…**: a fiókod listái, kattintásra hozzáadja őket.
 - **ADD → Kedvelt dalok**.
@@ -43,6 +44,7 @@ Megjegyzés: a Spotify 2026-os fejlesztői szabályai szerint egyes, nem általa
 | S / R | keverés / ismétlés |
 | ← / → | tekerés 5 mp |
 | ↑ / ↓ | hangerő |
+| F | dal keresése a Spotify-on |
 | L | link hozzáadása |
 | Del, Enter, Ctrl+A | kijelöltek törlése, lejátszása, mind kijelölése |
 | Ctrl+D | méret (1x / 2x / 3x) |

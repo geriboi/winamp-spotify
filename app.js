@@ -515,7 +515,7 @@
     const start = tracks.length;
     tracks = tracks.concat(newTracks);
     rebuildOrder(); savePlaylist(); renderPlaylist();
-    toast(`${name ? '„' + name + '” ' : ''}+${newTracks.length} dal hozzáadva`);
+    toast(newTracks.length === 1 && name ? `„${name}” hozzáadva` : `${name ? '„' + name + '” ' : ''}+${newTracks.length} dal hozzáadva`);
     if (status === 'stopped' && S.cur < 0) { S.cur = start; renderPlaylist(); }
   }
 
@@ -562,6 +562,7 @@
   function openAddMenu(anchor) {
     anchor = anchor || $('[data-menu="add"]');
     showMenu(anchor, [
+      { label: 'Dal keresése a Spotify-on…', fn: openSearch },
       { label: 'Spotify link / URI hozzáadása…', fn: openAddUrl },
       { label: 'Saját lejátszólistáim…', fn: openMyPlaylists, disabled: !connected() },
       { label: 'Kedvelt dalok', fn: () => loadRef({ type: 'liked' }), disabled: !connected() },
@@ -677,6 +678,57 @@
     body.querySelector('#urlAdd').onclick = go;
     body.querySelector('#urlInput').onkeydown = (e) => { if (e.key === 'Enter') go(); };
   }
+  function openSearch() {
+    if (!connected()) { toast('A kereséshez előbb csatlakoztasd a Spotify-t (⚡ logó → Spotify csatlakoztatása).', 5000); return; }
+    const body = dialog('SEARCH - SPOTIFY', `
+      <div class="search-row"><input type="text" id="searchInput" placeholder="Előadó, dal címe…" autocomplete="off"><button class="dbtn primary" id="searchGo">Keresés</button></div>
+      <ul class="pick-list search-list" id="searchList"><li class="empty">Írd be, mit keresel, és nyomj Entert.</li></ul>
+      <p class="hint">Katt = hozzáadás a listához · Shift+katt = hozzáadás és lejátszás</p>
+      <div class="row"><button class="dbtn" id="searchMore" hidden>Továbbiak</button><button class="dbtn primary" id="searchDone">Kész</button></div>`);
+    const input = body.querySelector('#searchInput');
+    const ul = body.querySelector('#searchList');
+    const moreBtn = body.querySelector('#searchMore');
+    let q = '', offset = 0, seq = 0, timer;
+    const addRow = (t) => {
+      const li = document.createElement('li');
+      const inList = tracks.some((x) => x.uri === t.uri);
+      li.innerHTML = '<span class="t"></span><span class="n"></span>';
+      li.firstChild.textContent = `${t.artist} - ${t.title}`;
+      li.title = t.album ? `${t.artist} - ${t.title} (${t.album})` : li.firstChild.textContent;
+      li.lastChild.textContent = (inList ? '✓ ' : '') + fmt(t.duration);
+      if (inList) li.classList.add('sel');
+      li.onclick = (e) => {
+        addTracks([t], `${t.artist} - ${t.title}`);
+        li.classList.add('sel'); li.lastChild.textContent = '✓ ' + fmt(t.duration);
+        if (e.shiftKey) { closeDialog(); playIndex(tracks.length - 1); }
+      };
+      ul.appendChild(li);
+    };
+    async function runSearch(reset) {
+      const text = input.value.trim();
+      if (!text) return;
+      const ref = Spotify.parseRef(text);
+      if (ref && /spotify/.test(text)) { closeDialog(); loadRef(ref); return; } // pasted a link
+      if (reset) { q = text; offset = 0; ul.innerHTML = '<li class="empty">Keresés…</li>'; }
+      const my = ++seq;
+      try {
+        const res = await Spotify.search(q, offset);
+        if (my !== seq) return;
+        if (reset) ul.innerHTML = '';
+        if (!res.tracks.length && reset) ul.innerHTML = '<li class="empty">Nincs találat.</li>';
+        res.tracks.forEach(addRow);
+        offset += 10; moreBtn.hidden = !res.more;
+      } catch (e) {
+        if (my === seq) ul.innerHTML = '';
+        toast(e.message, 6000);
+      }
+    }
+    input.addEventListener('input', () => { clearTimeout(timer); if (input.value.trim().length >= 2) timer = setTimeout(() => runSearch(true), 450); });
+    input.onkeydown = (e) => { if (e.key === 'Enter') { clearTimeout(timer); runSearch(true); } };
+    body.querySelector('#searchGo').onclick = () => { clearTimeout(timer); runSearch(true); };
+    moreBtn.onclick = () => runSearch(false);
+    body.querySelector('#searchDone').onclick = closeDialog;
+  }
   async function loadRef(ref) {
     if (!connected()) { toast('Ehhez előbb csatlakoztasd a Spotify-t (⚡ logó → Spotify csatlakoztatása).', 5000); return; }
     showInfoBrief('Loading…');
@@ -704,7 +756,7 @@
     dialog('SÚGÓ', `
       <p><code>Z</code> előző · <code>X</code> lejátszás · <code>C</code> szünet · <code>V</code> stop · <code>B</code> következő</p>
       <p><code>S</code> keverés · <code>R</code> ismétlés · <code>←/→</code> tekerés 5 mp · <code>↑/↓</code> hangerő</p>
-      <p><code>L</code> link hozzáadása · <code>Del</code> kijelöltek törlése · <code>Enter</code> kijelölt lejátszása · <code>Ctrl+A</code> mind kijelölése · <code>Ctrl+D</code> méret</p>
+      <p><code>F</code> dal keresése · <code>L</code> link hozzáadása · <code>Del</code> kijelöltek törlése · <code>Enter</code> kijelölt lejátszása · <code>Ctrl+A</code> mind kijelölése · <code>Ctrl+D</code> méret</p>
       <p>Lejátszólista: dupla katt = lejátszás, húzással átrendezhető. Az időkijelzőre kattintva eltelt/hátralévő idő, a spektrumra kattintva vizualizáció mód.</p>
       <p class="hint">A spektrum és az EQ csak kinézet: a Spotify nem ad hozzáférést a hangjelhez.</p>
       <div class="row"><button class="dbtn primary" id="helpOk">OK</button></div>`).querySelector('#helpOk').onclick = closeDialog;
@@ -733,7 +785,7 @@
     if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); cycleScale(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const map = {
-      z: prev, x: play, c: pause, v: stop, b: next, s: toggleShuffle, r: toggleRepeat, l: openAddUrl,
+      z: prev, x: play, c: pause, v: stop, b: next, s: toggleShuffle, r: toggleRepeat, l: openAddUrl, f: openSearch, j: openSearch,
       arrowleft: () => seekTo(curPos() - 5000), arrowright: () => seekTo(curPos() + 5000),
       arrowup: () => { S.volume = clamp(S.volume + 4, 0, 100); renderVolume(); run(() => engine.setVolume(S.volume / 100)); showInfoBrief(`Volume: ${S.volume}%`); saveSettings(); },
       arrowdown: () => { S.volume = clamp(S.volume - 4, 0, 100); renderVolume(); run(() => engine.setVolume(S.volume / 100)); showInfoBrief(`Volume: ${S.volume}%`); saveSettings(); },
