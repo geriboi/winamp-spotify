@@ -397,15 +397,18 @@ canvas { image-rendering: pixelated; display: block; }
 
 /* ---------- popup menu ---------- */
 .menu {
-  position: fixed; z-index: 50; min-width: 180px;
+  position: fixed; z-index: 50; min-width: 220px;
+  max-height: calc(100vh - 8px); overflow-y: auto;
   background: #ececf2; color: #111;
   border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.5);
-  font-family: Tahoma, Verdana, sans-serif; font-size: 12px; padding: 2px;
+  font-family: Tahoma, Verdana, sans-serif; padding: 2px;
+  /* grows with the player scale so it stays readable next to it */
+  font-size: clamp(15px, calc(6.5px * var(--scale)), 20px); line-height: 1.25;
 }
-.menu div { padding: 3px 18px 3px 20px; white-space: nowrap; cursor: default; position: relative; }
+.menu div { padding: 5px 22px 5px 26px; white-space: nowrap; cursor: default; position: relative; }
 .menu div:hover { background: #0a246a; color: #fff; }
 .menu div.disabled { color: #888; pointer-events: none; }
-.menu div.checked::before { content: "✓"; position: absolute; left: 6px; }
+.menu div.checked::before { content: "✓"; position: absolute; left: 8px; }
 .menu hr { border: 0; border-top: 1px solid #a0a0a8; border-bottom: 1px solid #fff; margin: 2px 1px; }
 
 /* ---------- dialogs ---------- */
